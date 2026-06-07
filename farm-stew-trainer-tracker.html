@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FARM STEW</title>
+  <style>
+    :root {
+      --leaf: #2f7d4a;
+      --leaf-dark: #1f5f37;
+      --soil: #7b563b;
+      --sun: #f4b740;
+      --sky: #dff1ff;
+      --ink: #243126;
+      --muted: #66756a;
+      --line: #d9e2d8;
+      --paper: #fbfdf8;
+      --white: #ffffff;
+      --danger: #b33a3a;
+      --shadow: 0 18px 42px rgba(36, 49, 38, 0.12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(223, 241, 255, 0.88), rgba(251, 253, 248, 0.96)),
+        radial-gradient(circle at 18% 12%, rgba(244, 183, 64, 0.28), transparent 30%),
+        linear-gradient(180deg, #f8fcf5, #eef6ea);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--leaf);
+      color: white;
+      font-weight: 700;
+      min-height: 42px;
+      padding: 0 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(47, 125, 74, 0.2); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+    .secondary { background: #edf5ea; color: var(--leaf-dark); border: 1px solid var(--line); }
+    .warning { background: var(--soil); }
+    .danger { background: var(--danger); }
+    .ghost { background: transparent; color: var(--leaf-dark); border: 1px solid var(--line); }
+
+    .login {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      align-items: stretch;
+    }
+
+    .login-art {
+      padding: clamp(28px, 5vw, 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(rgba(23, 82, 45, 0.28), rgba(23, 82, 45, 0.28)),
+        url("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1600&q=80") center/cover;
+      color: white;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: min(260px, 48vw);
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 5px;
+    }
+
+    .topbar .logo {
+      width: 180px;
+      max-width: 42vw;
+    }
+
+    .hero-copy {
+      max-width: 720px;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 0.94;
+      letter-spacing: 0;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 650px;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.45;
+    }
+
+    .login-panel {
+      display: flex;
+      align-items: center;
+      padding: 28px;
+      background: rgba(251, 253, 248, 0.92);
+    }
+
+    .panel {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .panel h2, .section h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      padding: 11px 12px;
+      min-height: 42px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px rgba(47, 125, 74, 0.14);
+    }
+
+    .stack { display: grid; gap: 14px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 3vw, 36px);
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav button {
+      min-width: max-content;
+      min-height: 38px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      box-shadow: none;
+    }
+
+    .nav button.active {
+      color: var(--leaf-dark);
+      background: #edf5ea;
+      border-color: var(--line);
+    }
+
+    main {
+      padding: clamp(16px, 3vw, 36px);
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(36, 49, 38, 0.06);
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .metric {
+      min-height: 126px;
+      display: grid;
+      align-content: space-between;
+      background: linear-gradient(135deg, #ffffff, #f3f9ef);
+    }
+
+    .metric strong {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .permission-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .permission-card {
+      display: grid;
+      gap: 10px;
+      align-content: space-between;
+      min-height: 146px;
+      background: #f8fcf5;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .permission-card strong {
+      font-size: 16px;
+    }
+
+    .permission-card p {
+      margin: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #edf5ea;
+      color: var(--leaf-dark);
+      font-weight: 800;
+      font-size: 13px;
+      border: 1px solid var(--line);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--leaf);
+    }
+
+    .status-dot.off { background: var(--danger); }
+
+    .activity-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .photo-grid.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 1 / 0.76;
+      border: 1px dashed #a8b9a6;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #f6faf3;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .photo-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .map-box {
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      background: #f9fcf7;
+    }
+
+    .map-header {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .map-header > div, .map-header a {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 22px rgba(36, 49, 38, 0.14);
+      pointer-events: auto;
+    }
+
+    .map-header h2 {
+      margin: 0 0 4px;
+    }
+
+    .map-header a {
+      color: var(--leaf-dark);
+      font-weight: 800;
+      text-decoration: none;
+      min-width: max-content;
+    }
+
+    #googleMapFrame {
+      width: 100%;
+      height: 360px;
+      border: 0;
+      display: block;
+      filter: saturate(0.95);
+    }
+
+    .map-trail {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .route-point {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--soil);
+      border: 3px solid white;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .route-point.latest {
+      width: 22px;
+      height: 22px;
+      background: var(--leaf);
+    }
+
+    .empty {
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 11px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .tabs { display: none; }
+    .tabs.active { display: block; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 99;
+      background: var(--ink);
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      max-width: min(360px, calc(100vw - 36px));
+      display: none;
+    }
+
+    .camera-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(36, 49, 38, 0.72);
+    }
+
+    .camera-card {
+      width: min(720px, 100%);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .camera-card video {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: block;
+      background: #101810;
+      object-fit: cover;
+    }
+
+    .camera-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 980px) {
+      .login { grid-template-columns: 1fr; }
+      .login-art { min-height: 44vh; }
+      .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+      .permission-grid { grid-template-columns: 1fr; }
+      .photo-grid, .photo-grid.four { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topbar > .row { width: 100%; justify-content: space-between; }
+      main { padding: 12px; }
+      .section { padding: 14px; }
+      .photo-grid, .photo-grid.four { grid-template-columns: 1fr; }
+      h1 { font-size: 40px; }
+      .login-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login">
+    <div class="login-art">
+      <div class="brand"><img class="logo" src="farmstew-logo.jpg" alt="FARM STEW"></div>
+      <div class="hero-copy">
+        <p>Follow community trainings, working hours, route movement, activities, photos, reports, and fuel planning in one friendly field tool.</p>
+      </div>
+      <p class="small">Tracking runs only during working hours: 8:00 AM to 6:00 PM.</p>
+    </div>
+    <div class="login-panel">
+      <form id="loginForm" class="panel stack">
+        <div>
+          <h2>Sign in</h2>
+          <p class="muted">Enter trainer details to start the day.</p>
+        </div>
+        <label>Trainer name
+          <input id="trainerName" required placeholder="Example: Sarah Apio">
+        </label>
+        <label>Trainer phone
+          <input id="trainerPhone" type="tel" placeholder="+256 ...">
+        </label>
+        <label>District
+          <select id="trainerArea" required>
+            <option value="">Choose district</option>
+            <option>Jinja</option>
+            <option>Iganga</option>
+            <option>Bidi Bidi</option>
+            <option>Adjumani</option>
+          </select>
+        </label>
+        <button type="submit">Login and locate me</button>
+        <p class="small muted">The browser may ask for location permission. Location is needed for route and time tracking.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="appScreen" class="app">
+    <header class="topbar">
+      <div class="row">
+        <div class="brand"><img class="logo" src="farmstew-logo.jpg" alt="FARM STEW"></div>
+        <span id="trackingStatus" class="status-pill"><span class="status-dot off"></span> Tracking off</span>
+      </div>
+      <nav class="nav" aria-label="App sections">
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="training">Training</button>
+        <button data-tab="progress">Progress Report</button>
+        <button data-tab="reports">Graphs & Reports</button>
+      </nav>
+      <button id="logoutBtn" class="ghost">Logout</button>
+    </header>
+
+    <main>
+      <section id="dashboard" class="tabs active">
+        <div class="grid">
+          <div class="section span-12">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <h2 id="welcomeTitle">Good day</h2>
+                <p class="muted" id="locationLine">Waiting for location.</p>
+              </div>
+              <div class="row">
+                <button id="startTrackingBtn">Start tracking</button>
+                <button id="stopTrackingBtn" class="danger">Stop</button>
+              </div>
+            </div>
+          </div>
+          <div class="section span-12">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <h2>Permissions</h2>
+                <p class="muted">Tap each button once. If the browser says blocked, open site settings for this page and allow it.</p>
+              </div>
+              <button id="checkPermissionsBtn" class="secondary" type="button">Check status</button>
+            </div>
+            <div class="permission-grid">
+              <div class="permission-card">
+                <div>
+                  <strong>Location</strong>
+                  <p id="locationPermissionStatus" class="muted small">Needed for route and working-hours tracking.</p>
+                </div>
+                <button id="allowLocationBtn" type="button">Allow location</button>
+              </div>
+              <div class="permission-card">
+                <div>
+                  <strong>Camera</strong>
+                  <p id="cameraPermissionStatus" class="muted small">Needed for activity and progress photos.</p>
+                </div>
+                <button id="allowCameraBtn" type="button">Allow camera</button>
+              </div>
+              <div class="permission-card">
+                <div>
+                  <strong>Microphone</strong>
+                  <p id="microphonePermissionStatus" class="muted small">Needed for Speak to write.</p>
+                </div>
+                <button id="allowMicrophoneBtn" type="button">Allow microphone</button>
+              </div>
+            </div>
+          </div>
+          <div class="section metric span-4">
+            <span class="muted">Today’s tracked time</span>
+            <strong id="hoursToday">0.0h</strong>
+            <span class="small">Only counted between 8:00 AM and 6:00 PM</span>
+          </div>
+          <div class="section metric span-4">
+            <span class="muted">Estimated route distance</span>
+            <strong id="distanceToday">0.0 km</strong>
+            <span class="small">Useful for fuel planning</span>
+          </div>
+          <div class="section metric span-4">
+            <span class="muted">Communities visited</span>
+            <strong id="communitiesCount">0</strong>
+            <span class="small">From submitted training records</span>
+          </div>
+          <div class="section span-7 map-box">
+            <div class="map-header">
+              <div>
+                <h2>Google map tracking</h2>
+                <p class="muted small" id="mapStatus">Map will follow the trainer when location is available.</p>
+              </div>
+              <a id="googleRouteLink" href="https://www.google.com/maps" target="_blank" rel="noopener">Open route</a>
+            </div>
+            <iframe id="googleMapFrame" title="Google map showing trainer location" loading="lazy" src="https://maps.google.com/maps?q=Uganda&z=7&output=embed"></iframe>
+            <div id="routePoints" class="map-trail"></div>
+          </div>
+          <div class="section span-5">
+            <h2>Today’s visits</h2>
+            <div id="todayVisits" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="training" class="tabs">
+        <form id="trainingForm" class="grid">
+          <div class="section span-8 stack">
+            <div>
+              <h2>Community training record</h2>
+              <p class="muted">Fill this after each community training session.</p>
+            </div>
+            <div class="grid">
+              <label class="span-6">Community name
+                <input name="community" required placeholder="Community name">
+              </label>
+              <label class="span-6">District
+                <select name="district" required>
+                  <option value="">Choose district</option>
+                  <option>Jinja</option>
+                  <option>Iganga</option>
+                  <option>Bidi Bidi</option>
+                  <option>Adjumani</option>
+                </select>
+              </label>
+              <label class="span-6">Date of training
+                <input name="date" type="date" required>
+              </label>
+              <label class="span-6">Community leader
+                <input name="leader" required placeholder="Leader name">
+              </label>
+              <label class="span-6">Phone number
+                <input name="phone" type="tel" required placeholder="+256 ...">
+              </label>
+            </div>
+            <div>
+              <div class="row" style="justify-content: space-between;">
+                <label style="display:block;">Activities done</label>
+                <button id="addActivityBtn" class="secondary" type="button">Add activity</button>
+              </div>
+              <div id="activities" class="activity-list"></div>
+            </div>
+            <label>Notes
+              <textarea name="notes" placeholder="Any extra observation from this training"></textarea>
+            </label>
+          </div>
+          <div class="section span-4 stack">
+            <div>
+              <h2>Activity photos</h2>
+              <p class="muted">Take up to 3 photos using the camera.</p>
+            </div>
+            <div id="activityPhotos" class="photo-grid"></div>
+            <button type="submit">Send to database</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="progress" class="tabs">
+        <form id="storyForm" class="grid">
+          <div class="section span-7 stack">
+            <div>
+              <h2>Progress story</h2>
+              <p class="muted">Write a progressive report. Use voice dictation if your browser supports it.</p>
+            </div>
+            <label>Story title
+              <input name="title" required placeholder="Example: Kitchen garden training in Katoogo">
+            </label>
+            <label>Progress report
+              <textarea id="storyText" name="story" required placeholder="Tell the story, outcomes, lessons, and next steps"></textarea>
+            </label>
+            <div class="row">
+              <button id="speakBtn" type="button" class="warning">Speak to write</button>
+              <button id="stopSpeakBtn" type="button" class="secondary">Stop voice</button>
+              <span id="voiceStatus" class="small muted">Voice is ready where supported.</span>
+            </div>
+          </div>
+          <div class="section span-5 stack">
+            <div>
+              <h2>Story photos</h2>
+              <p class="muted">Take up to 4 photos to go with the story.</p>
+            </div>
+            <div id="storyPhotos" class="photo-grid four"></div>
+            <button type="submit">Save progress report</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="reports" class="tabs">
+        <div class="grid">
+          <div class="section span-6">
+            <h2>Trainings by community</h2>
+            <canvas id="communityChart" height="220"></canvas>
+          </div>
+          <div class="section span-6">
+            <h2>Hours and distance</h2>
+            <canvas id="routeChart" height="220"></canvas>
+          </div>
+          <div class="section span-12">
+            <div class="row" style="justify-content: space-between;">
+              <div>
+                <h2>Training database</h2>
+              <p class="muted">Records saved in this browser.</p>
+              </div>
+              <div class="row">
+                <button id="exportBtn" class="secondary">Export CSV</button>
+                <button id="clearBtn" class="danger">Clear local data</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Trainer</th>
+                    <th>Community</th>
+                    <th>District</th>
+                    <th>Leader</th>
+                    <th>Phone</th>
+                    <th>Activities</th>
+                    <th>Hours</th>
+                    <th>Distance</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="cameraModal" class="camera-modal" aria-hidden="true">
+    <div class="camera-card">
+      <video id="cameraVideo" autoplay playsinline></video>
+      <div class="camera-actions">
+        <button id="cancelCameraBtn" type="button" class="secondary">Cancel</button>
+        <button id="capturePhotoBtn" type="button">Capture photo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const WORK_START = 8;
+    const WORK_END = 18;
+    const STORAGE_KEY = "farmStewTrackerData";
+    const state = {
+      user: null,
+      records: [],
+      stories: [],
+      route: [],
+      tracking: false,
+      watchId: null,
+      lastTick: Date.now(),
+      charts: {},
+      voice: null,
+      voiceBaseText: "",
+      voiceKeepListening: false,
+      cameraStream: null,
+      cameraTarget: null,
+      currentPoint: null
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function loadData() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      state.user = saved.user || null;
+      state.records = saved.records || [];
+      state.stories = saved.stories || [];
+      state.route = saved.route || [];
+      state.currentPoint = state.route[state.route.length - 1] || null;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        user: state.user,
+        records: state.records,
+        stories: state.stories,
+        route: state.route
+      }));
+    }
+
+    function districtOptions(selected = "") {
+      return ["Jinja", "Iganga", "Bidi Bidi", "Adjumani"].map((district) =>
+        `<option ${district === selected ? "selected" : ""}>${district}</option>`
+      ).join("");
+    }
+
+    function toast(message) {
+      const box = $("#toast");
+      box.textContent = message;
+      box.style.display = "block";
+      clearTimeout(box.timer);
+      box.timer = setTimeout(() => box.style.display = "none", 3200);
+    }
+
+    function permissionMessage(name, stateValue, purpose) {
+      const labels = {
+        granted: `${name} is allowed.`,
+        denied: `${name} is blocked. Use the browser site settings for this page and change it to Allow.`,
+        prompt: `Tap Allow ${name.toLowerCase()} to show the browser permission question.`
+      };
+      return labels[stateValue] || `${name} is needed for ${purpose}.`;
+    }
+
+    async function queryPermission(name) {
+      if (!navigator.permissions?.query) return "unknown";
+      try {
+        const result = await navigator.permissions.query({ name });
+        return result.state;
+      } catch (error) {
+        return "unknown";
+      }
+    }
+
+    async function refreshPermissionStatus() {
+      const location = await queryPermission("geolocation");
+      const camera = await queryPermission("camera");
+      const microphone = await queryPermission("microphone");
+      $("#locationPermissionStatus").textContent = permissionMessage("Location", location, "route tracking");
+      $("#cameraPermissionStatus").textContent = permissionMessage("Camera", camera, "photos");
+      $("#microphonePermissionStatus").textContent = permissionMessage("Microphone", microphone, "Speak to write");
+    }
+
+    async function requestLocationPermission() {
+      if (!navigator.geolocation) {
+        $("#locationPermissionStatus").textContent = "This browser does not support location tracking.";
+        return;
+      }
+      $("#locationPermissionStatus").textContent = "Waiting for the browser location question...";
+      navigator.geolocation.getCurrentPosition((position) => {
+        addRoutePoint(position);
+        $("#locationPermissionStatus").textContent = "Location is allowed.";
+        toast("Location permission allowed.");
+      }, () => {
+        $("#locationPermissionStatus").textContent = "Location was not allowed. Use site settings and set Location to Allow.";
+        toast("Location permission is still blocked.");
+      }, { enableHighAccuracy: true, maximumAge: 120000, timeout: 12000 });
+    }
+
+    async function requestCameraPermission() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $("#cameraPermissionStatus").textContent = "This browser does not support camera permission.";
+        return;
+      }
+      try {
+        $("#cameraPermissionStatus").textContent = "Waiting for the browser camera question...";
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        stream.getTracks().forEach((track) => track.stop());
+        $("#cameraPermissionStatus").textContent = "Camera is allowed.";
+        toast("Camera permission allowed.");
+      } catch (error) {
+        $("#cameraPermissionStatus").textContent = "Camera was not allowed. Use site settings and set Camera to Allow.";
+        toast("Camera permission is still blocked.");
+      }
+    }
+
+    async function requestMicrophonePermission() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $("#microphonePermissionStatus").textContent = "This browser does not support microphone permission.";
+        return;
+      }
+      try {
+        $("#microphonePermissionStatus").textContent = "Waiting for the browser microphone question...";
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        stream.getTracks().forEach((track) => track.stop());
+        $("#microphonePermissionStatus").textContent = "Microphone is allowed. Now use Speak to write.";
+        toast("Microphone permission allowed.");
+      } catch (error) {
+        $("#microphonePermissionStatus").textContent = "Microphone was not allowed. Use site settings and set Microphone to Allow.";
+        toast("Microphone permission is still blocked.");
+      }
+    }
+
+    function isWorkingHours(date = new Date()) {
+      const hour = date.getHours() + date.getMinutes() / 60;
+      return hour >= WORK_START && hour < WORK_END;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function haversineKm(a, b) {
+      if (!a || !b) return 0;
+      const toRad = (v) => v * Math.PI / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const x = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function routeDistance(points = state.route) {
+      return points.reduce((sum, point, index) => sum + haversineKm(points[index - 1], point), 0);
+    }
+
+    function todaysRoute() {
+      const today = todayISO();
+      return state.route.filter((point) => point.date === today);
+    }
+
+    function trackedHoursToday() {
+      const points = todaysRoute();
+      if (points.length < 2) return 0;
+      let ms = 0;
+      for (let i = 1; i < points.length; i++) {
+        const previous = new Date(points[i - 1].time);
+        const current = new Date(points[i].time);
+        if (isWorkingHours(previous) && isWorkingHours(current)) {
+          ms += Math.min(current - previous, 15 * 60 * 1000);
+        }
+      }
+      return ms / 3600000;
+    }
+
+    function updateTrackingStatus() {
+      const pill = $("#trackingStatus");
+      const active = state.tracking && isWorkingHours();
+      pill.innerHTML = `<span class="status-dot ${active ? "" : "off"}"></span>${active ? "Tracking during work hours" : "Tracking off or outside hours"}`;
+    }
+
+    function setLocationLine(point) {
+      if (!point) return;
+      $("#locationLine").textContent = `Current location: ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}. ${isWorkingHours() ? "Working-hours tracking is allowed now." : "Outside working hours, route is not being counted."}`;
+      updateGoogleMap();
+    }
+
+    function addRoutePoint(position) {
+      if (!isWorkingHours()) {
+        updateTrackingStatus();
+        return;
+      }
+      const coords = position.coords || position;
+      const point = {
+        lat: coords.latitude,
+        lng: coords.longitude,
+        accuracy: coords.accuracy || null,
+        time: new Date().toISOString(),
+        date: todayISO()
+      };
+      const last = state.route[state.route.length - 1];
+      if (!last || haversineKm(last, point) > 0.015) {
+        state.route.push(point);
+        saveData();
+      }
+      state.currentPoint = point;
+      setLocationLine(point);
+      refreshAll();
+    }
+
+    function requestLocation() {
+      if (!navigator.geolocation) {
+        toast("This browser does not support location tracking.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(addRoutePoint, () => {
+        toast("Location permission is needed to track routes.");
+      }, { enableHighAccuracy: true, maximumAge: 120000, timeout: 12000 });
+    }
+
+    function startTracking() {
+      if (!navigator.geolocation) {
+        toast("This browser does not support location tracking.");
+        return;
+      }
+      state.tracking = true;
+      state.lastTick = Date.now();
+      updateTrackingStatus();
+      requestLocation();
+      if (state.watchId) navigator.geolocation.clearWatch(state.watchId);
+      state.watchId = navigator.geolocation.watchPosition(addRoutePoint, () => {
+        toast("Location permission is needed to keep tracking.");
+      }, { enableHighAccuracy: true, maximumAge: 90000, timeout: 12000 });
+      toast(isWorkingHours() ? "Tracking started." : "Tracking will count only from 8:00 AM to 6:00 PM.");
+    }
+
+    function stopTracking() {
+      state.tracking = false;
+      if (state.watchId) navigator.geolocation.clearWatch(state.watchId);
+      state.watchId = null;
+      updateTrackingStatus();
+      toast("Tracking stopped.");
+    }
+
+    function updateGoogleMap() {
+      const points = todaysRoute();
+      const latest = state.currentPoint || points[points.length - 1];
+      const frame = $("#googleMapFrame");
+      const link = $("#googleRouteLink");
+      if (!latest) {
+        $("#mapStatus").textContent = "Map will follow the trainer when location is available.";
+        frame.src = "https://maps.google.com/maps?q=Uganda&z=7&output=embed";
+        link.href = "https://www.google.com/maps";
+        return;
+      }
+      const latestQuery = `${latest.lat},${latest.lng}`;
+      frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(latestQuery)}&z=15&output=embed`;
+      $("#mapStatus").textContent = `Following ${latest.lat.toFixed(5)}, ${latest.lng.toFixed(5)} with ${points.length} working-hours route point${points.length === 1 ? "" : "s"}.`;
+      if (points.length > 1) {
+        const origin = points[0];
+        const destination = points[points.length - 1];
+        const waypoints = points.slice(1, -1).slice(-8).map((point) => `${point.lat},${point.lng}`).join("|");
+        link.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${destination.lat},${destination.lng}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}`;
+      } else {
+        link.href = `https://www.google.com/maps/search/?api=1&query=${latest.lat},${latest.lng}`;
+      }
+    }
+
+    function renderRoutePoints() {
+      const container = $("#routePoints");
+      container.innerHTML = "";
+      const points = todaysRoute().slice(-12);
+      points.forEach((point, index) => {
+        const dot = document.createElement("div");
+        dot.className = `route-point ${index === points.length - 1 ? "latest" : ""}`;
+        dot.style.left = `${18 + ((index * 23) % 70)}%`;
+        dot.style.top = `${24 + ((index * 17) % 58)}%`;
+        dot.title = `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`;
+        container.appendChild(dot);
+      });
+    }
+
+    function renderDashboard() {
+      $("#welcomeTitle").textContent = `Welcome, ${state.user?.name || "Trainer"}`;
+      const route = todaysRoute();
+      const visits = state.records.filter((record) => record.date === todayISO());
+      $("#hoursToday").textContent = `${trackedHoursToday().toFixed(1)}h`;
+      $("#distanceToday").textContent = `${routeDistance(route).toFixed(1)} km`;
+      $("#communitiesCount").textContent = new Set(state.records.map((r) => r.community)).size;
+      renderRoutePoints();
+      updateGoogleMap();
+      const visitBox = $("#todayVisits");
+      if (!visits.length) {
+        visitBox.innerHTML = `<div class="empty">No training visits submitted today.</div>`;
+      } else {
+        visitBox.innerHTML = visits.map((visit) => `
+          <div class="section" style="box-shadow:none;">
+            <strong>${escapeHTML(visit.community)}</strong>
+            <p class="muted small">${escapeHTML(visit.activities.join(", "))}</p>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderActivities() {
+      const box = $("#activities");
+      box.innerHTML = "";
+      for (let i = 0; i < 3; i++) addActivityField();
+    }
+
+    function addActivityField(value = "") {
+      const input = document.createElement("input");
+      input.name = "activity";
+      input.placeholder = `Activity ${$("#activities").children.length + 1}`;
+      input.value = value;
+      $("#activities").appendChild(input);
+    }
+
+    function photoSlots(containerId, count) {
+      const container = $(containerId);
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "photo-slot";
+        button.dataset.index = String(i);
+        button.dataset.container = containerId;
+        button.innerHTML = `<span>Photo ${i + 1}<br><small>Open camera</small></span>`;
+        button.addEventListener("click", () => openCamera(containerId, i));
+        container.appendChild(button);
+      }
+    }
+
+    function collectPhotos(containerId) {
+      return $$(containerId + " .photo-slot").map((slot) => slot.dataset.photo).filter(Boolean);
+    }
+
+    async function openCamera(containerId, index) {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        toast("This browser does not support camera capture.");
+        return;
+      }
+      try {
+        state.cameraTarget = { containerId, index };
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        $("#cameraVideo").srcObject = state.cameraStream;
+        $("#cameraModal").style.display = "flex";
+        $("#cameraModal").setAttribute("aria-hidden", "false");
+      } catch (error) {
+        toast("Camera permission is needed to take photos.");
+      }
+    }
+
+    function closeCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((track) => track.stop());
+      }
+      state.cameraStream = null;
+      state.cameraTarget = null;
+      $("#cameraVideo").srcObject = null;
+      $("#cameraModal").style.display = "none";
+      $("#cameraModal").setAttribute("aria-hidden", "true");
+    }
+
+    function capturePhoto() {
+      const video = $("#cameraVideo");
+      if (!state.cameraTarget || !video.videoWidth) {
+        toast("Camera is still starting. Try again in a moment.");
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const image = canvas.toDataURL("image/jpeg", 0.86);
+      const slot = $$(`${state.cameraTarget.containerId} .photo-slot`)[state.cameraTarget.index];
+      slot.dataset.photo = image;
+      slot.innerHTML = `<img alt="Captured photo" src="${image}">`;
+      closeCamera();
+      toast("Photo captured.");
+    }
+
+    function renderReports() {
+      const tbody = $("#recordsTable");
+      tbody.innerHTML = state.records.map((record) => `
+        <tr>
+          <td>${escapeHTML(record.date)}</td>
+          <td>${escapeHTML(record.trainer)}</td>
+          <td>${escapeHTML(record.community)}</td>
+          <td>${escapeHTML(record.district || "")}</td>
+          <td>${escapeHTML(record.leader)}</td>
+          <td>${escapeHTML(record.phone)}</td>
+          <td>${escapeHTML(record.activities.join("; "))}</td>
+          <td>${record.hours.toFixed(1)}</td>
+          <td>${record.distance.toFixed(1)} km</td>
+        </tr>
+      `).join("") || `<tr><td colspan="9"><div class="empty">No records saved yet.</div></td></tr>`;
+      drawCharts();
+    }
+
+    function drawCharts() {
+      const byCommunity = {};
+      state.records.forEach((record) => byCommunity[record.community] = (byCommunity[record.community] || 0) + 1);
+      const labels = Object.keys(byCommunity);
+      const values = Object.values(byCommunity);
+      const days = [...new Set(state.records.map((r) => r.date))].sort();
+      drawBarChart($("#communityChart"), labels, values, "Trainings");
+      drawLineChart($("#routeChart"), days, [
+        { label: "Hours", color: "#2f7d4a", values: days.map((day) => state.records.filter((r) => r.date === day).reduce((s, r) => s + r.hours, 0)) },
+        { label: "Distance km", color: "#f4b740", values: days.map((day) => state.records.filter((r) => r.date === day).reduce((s, r) => s + r.distance, 0)) }
+      ]);
+    }
+
+    function prepareCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(320, rect.width) * ratio;
+      canvas.height = 260 * ratio;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(ratio, ratio);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return { ctx, width: canvas.width / ratio, height: canvas.height / ratio };
+    }
+
+    function drawChartFrame(ctx, width, height, emptyText) {
+      ctx.fillStyle = "#fbfdf8";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "#d9e2d8";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = 28 + i * ((height - 70) / 4);
+        ctx.beginPath();
+        ctx.moveTo(38, y);
+        ctx.lineTo(width - 18, y);
+        ctx.stroke();
+      }
+      if (emptyText) {
+        ctx.fillStyle = "#66756a";
+        ctx.font = "14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(emptyText, width / 2, height / 2);
+      }
+    }
+
+    function drawBarChart(canvas, labels, values) {
+      const { ctx, width, height } = prepareCanvas(canvas);
+      drawChartFrame(ctx, width, height, labels.length ? "" : "No training data yet");
+      if (!labels.length) return;
+      const max = Math.max(...values, 1);
+      const chartWidth = width - 70;
+      const gap = 12;
+      const barWidth = Math.max(26, (chartWidth - gap * (labels.length - 1)) / labels.length);
+      values.forEach((value, index) => {
+        const x = 42 + index * (barWidth + gap);
+        const barHeight = (value / max) * (height - 92);
+        const y = height - 42 - barHeight;
+        ctx.fillStyle = "#2f7d4a";
+        ctx.fillRect(x, y, barWidth, barHeight);
+        ctx.fillStyle = "#243126";
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(value, x + barWidth / 2, y - 8);
+        ctx.fillStyle = "#66756a";
+        ctx.fillText(labels[index].slice(0, 12), x + barWidth / 2, height - 18);
+      });
+    }
+
+    function drawLineChart(canvas, labels, series) {
+      const { ctx, width, height } = prepareCanvas(canvas);
+      drawChartFrame(ctx, width, height, labels.length ? "" : "No route data yet");
+      if (!labels.length) return;
+      const allValues = series.flatMap((item) => item.values);
+      const max = Math.max(...allValues, 1);
+      const left = 42;
+      const right = width - 24;
+      const top = 28;
+      const bottom = height - 44;
+      series.forEach((item) => {
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        item.values.forEach((value, index) => {
+          const x = labels.length === 1 ? (left + right) / 2 : left + index * ((right - left) / (labels.length - 1));
+          const y = bottom - (value / max) * (bottom - top);
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        item.values.forEach((value, index) => {
+          const x = labels.length === 1 ? (left + right) / 2 : left + index * ((right - left) / (labels.length - 1));
+          const y = bottom - (value / max) * (bottom - top);
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "left";
+      series.forEach((item, index) => {
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.label, 42 + index * 110, 18);
+      });
+      ctx.fillStyle = "#66756a";
+      ctx.textAlign = "center";
+      labels.forEach((label, index) => {
+        const x = labels.length === 1 ? (left + right) / 2 : left + index * ((right - left) / (labels.length - 1));
+        ctx.fillText(label.slice(5), x, height - 18);
+      });
+    }
+
+    function exportCSV() {
+      const rows = [["Date","Trainer","Community","District","Leader","Phone","Activities","Hours","DistanceKm"]];
+      state.records.forEach((r) => rows.push([r.date, r.trainer, r.community, r.district || "", r.leader, r.phone, r.activities.join("; "), r.hours.toFixed(2), r.distance.toFixed(2)]));
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `farm-stew-training-records-${todayISO()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function startVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        $("#voiceStatus").textContent = "Speak to write is not supported in this browser. Please try Chrome or Edge.";
+        toast("This browser cannot turn speech into text.");
+        return;
+      }
+
+      if (!window.isSecureContext) {
+        $("#voiceStatus").textContent = "Voice needs a secure page or localhost to use the microphone.";
+        toast("Voice writing needs microphone access on a secure page.");
+        return;
+      }
+
+      stopVoice(false);
+      state.voiceBaseText = $("#storyText").value.trim();
+      state.voiceKeepListening = true;
+      $("#storyText").focus();
+      $("#speakBtn").disabled = true;
+      $("#stopSpeakBtn").disabled = false;
+
+      try {
+        if (navigator.mediaDevices?.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          stream.getTracks().forEach((track) => track.stop());
+          $("#microphonePermissionStatus").textContent = "Microphone is allowed. Speak to write is starting.";
+        }
+        state.voice = new SpeechRecognition();
+        state.voice.continuous = true;
+        state.voice.interimResults = true;
+        state.voice.lang = "en-US";
+
+        state.voice.onstart = () => {
+          $("#voiceStatus").textContent = "Listening. Speak clearly near the microphone.";
+        };
+
+        state.voice.onresult = (event) => {
+          let finalWords = "";
+          let interimWords = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const words = event.results[i][0].transcript.trim();
+            if (event.results[i].isFinal) finalWords += ` ${words}`;
+            else interimWords += ` ${words}`;
+          }
+          if (finalWords.trim()) {
+            state.voiceBaseText = `${state.voiceBaseText} ${finalWords}`.trim();
+          }
+          $("#storyText").value = `${state.voiceBaseText} ${interimWords}`.trim();
+        };
+
+        state.voice.onerror = (event) => {
+          const messages = {
+            "not-allowed": "Microphone permission was blocked. Allow microphone access and try again.",
+            "audio-capture": "No microphone was found. Check the microphone and try again.",
+            "no-speech": "I did not hear speech. Tap Speak to write and try again.",
+            "network": "Speech service could not connect. Check internet and try again."
+          };
+          $("#voiceStatus").textContent = messages[event.error] || `Voice stopped: ${event.error || "unknown error"}.`;
+          toast($("#voiceStatus").textContent);
+          state.voiceKeepListening = false;
+          $("#speakBtn").disabled = false;
+        };
+
+        state.voice.onend = () => {
+          if (state.voiceKeepListening) {
+            try {
+              state.voice.start();
+              return;
+            } catch (error) {
+              state.voiceKeepListening = false;
+            }
+          }
+          $("#voiceStatus").textContent = "Voice stopped.";
+          $("#speakBtn").disabled = false;
+          $("#stopSpeakBtn").disabled = true;
+        };
+
+        state.voice.start();
+      } catch (error) {
+        $("#voiceStatus").textContent = "Voice could not start. Allow microphone access and try again.";
+        $("#speakBtn").disabled = false;
+        $("#stopSpeakBtn").disabled = true;
+        state.voiceKeepListening = false;
+      }
+    }
+
+    function stopVoice(showMessage = true) {
+      state.voiceKeepListening = false;
+      if (state.voice) {
+        try {
+          state.voice.stop();
+        } catch (error) {
+          state.voice.abort?.();
+        }
+      }
+      state.voice = null;
+      $("#speakBtn").disabled = false;
+      $("#stopSpeakBtn").disabled = true;
+      if (showMessage) $("#voiceStatus").textContent = "Voice stopped.";
+    }
+
+    function refreshAll() {
+      updateTrackingStatus();
+      renderDashboard();
+      renderReports();
+    }
+
+    function escapeHTML(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function showApp() {
+      $("#loginScreen").style.display = "none";
+      $("#appScreen").style.display = "block";
+      $("#welcomeTitle").textContent = `Welcome, ${state.user.name}`;
+      refreshPermissionStatus();
+      refreshAll();
+    }
+
+    function init() {
+      loadData();
+      renderActivities();
+      photoSlots("#activityPhotos", 3);
+      photoSlots("#storyPhotos", 4);
+      $("input[name='date']").value = todayISO();
+
+      if (state.user) showApp();
+
+      $("#loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        state.user = {
+          name: $("#trainerName").value.trim(),
+          phone: $("#trainerPhone").value.trim(),
+          area: $("#trainerArea").value.trim()
+        };
+        saveData();
+        showApp();
+        startTracking();
+      });
+
+      $$(".nav button").forEach((button) => button.addEventListener("click", () => {
+        $$(".nav button").forEach((item) => item.classList.remove("active"));
+        $$(".tabs").forEach((tab) => tab.classList.remove("active"));
+        button.classList.add("active");
+        $("#" + button.dataset.tab).classList.add("active");
+        if (button.dataset.tab === "reports") renderReports();
+      }));
+
+      $("#startTrackingBtn").addEventListener("click", startTracking);
+      $("#stopTrackingBtn").addEventListener("click", stopTracking);
+      $("#allowLocationBtn").addEventListener("click", requestLocationPermission);
+      $("#allowCameraBtn").addEventListener("click", requestCameraPermission);
+      $("#allowMicrophoneBtn").addEventListener("click", requestMicrophonePermission);
+      $("#checkPermissionsBtn").addEventListener("click", refreshPermissionStatus);
+      $("#addActivityBtn").addEventListener("click", () => addActivityField());
+      $("#exportBtn").addEventListener("click", exportCSV);
+      $("#speakBtn").addEventListener("click", startVoice);
+      $("#stopSpeakBtn").addEventListener("click", stopVoice);
+      $("#stopSpeakBtn").disabled = true;
+      $("#capturePhotoBtn").addEventListener("click", capturePhoto);
+      $("#cancelCameraBtn").addEventListener("click", closeCamera);
+
+      $("#clearBtn").addEventListener("click", () => {
+        if (!confirm("Clear all local training records and reports?")) return;
+        state.records = [];
+        state.stories = [];
+        state.route = [];
+        saveData();
+        refreshAll();
+        toast("Local data cleared.");
+      });
+
+      $("#logoutBtn").addEventListener("click", () => {
+        stopTracking();
+        state.user = null;
+        saveData();
+        $("#appScreen").style.display = "none";
+        $("#loginScreen").style.display = "grid";
+      });
+
+      $("#trainingForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const route = todaysRoute();
+        const activities = $$("input[name='activity']").map((input) => input.value.trim()).filter(Boolean);
+        if (activities.length < 3) {
+          toast("Please fill at least 3 activities.");
+          return;
+        }
+        state.records.push({
+          id: crypto.randomUUID(),
+          trainer: state.user.name,
+          trainerPhone: state.user.phone,
+          community: form.get("community"),
+          district: form.get("district"),
+          date: form.get("date"),
+          leader: form.get("leader"),
+          phone: form.get("phone"),
+          activities,
+          notes: form.get("notes"),
+          photos: collectPhotos("#activityPhotos"),
+          hours: trackedHoursToday(),
+          distance: routeDistance(route),
+          route: route.slice(-60),
+          createdAt: new Date().toISOString()
+        });
+        saveData();
+        event.currentTarget.reset();
+        $("input[name='date']").value = todayISO();
+        renderActivities();
+        photoSlots("#activityPhotos", 3);
+        refreshAll();
+        toast("Training record sent to the local database.");
+      });
+
+      $("#storyForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        state.stories.push({
+          id: crypto.randomUUID(),
+          trainer: state.user.name,
+          title: form.get("title"),
+          story: form.get("story"),
+          photos: collectPhotos("#storyPhotos"),
+          createdAt: new Date().toISOString()
+        });
+        saveData();
+        event.currentTarget.reset();
+        photoSlots("#storyPhotos", 4);
+        toast("Progress report saved.");
+      });
+
+      setInterval(updateTrackingStatus, 60000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
